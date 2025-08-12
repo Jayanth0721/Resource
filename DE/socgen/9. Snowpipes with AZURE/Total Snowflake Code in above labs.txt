@@ -1,0 +1,21 @@
+create notification integration MYINT_PIPE_EVENT
+  enabled = true
+  type = queue
+  notification_provider = azure_storage_queue
+  azure_storage_queue_primary_uri = 'https://snfsnowpipe.queue.core.windows.net/snowpipequeue'
+  azure_tenant_id = 'fe288c08-7602-..........';
+  
+  desc notification integration MYINT_PIPE_EVENT
+   
+  CREATE DATABASE 
+
+  SHOW STAGES;
+  List @mystage
+  
+  create pipe MYSNOWPIPE_DB.PUBLIC.MYPIPE
+  auto_ingest = true
+  integration = MYINT_PIPE_EVENT
+  as
+  copy into MYSNOWPIPE_DB.PUBLIC.MYTABLE
+  from @MYSNOWPIPE_DB.PUBLIC.MYSTAGE
+  file_format = (type = 'CSV');

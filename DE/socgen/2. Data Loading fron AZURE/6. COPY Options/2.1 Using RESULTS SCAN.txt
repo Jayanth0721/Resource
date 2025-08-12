@@ -1,0 +1,9 @@
+The following example validates a set of files that contain errors. To facilitate analysis of the errors, a COPY INTO <location> statement then unloads the problematic records into a text file so they could be analyzed and fixed in the original data files. The statement queries the RESULT_SCAN table function to retrieve the records. Note that the statements as in listed here must be run in succession in order to retrieve the applicable records using the LAST_QUERY_ID function.
+
+COPY INTO mytable
+  FROM @mystage/myfile.csv.gz
+  VALIDATION_MODE=RETURN_ALL_ERRORS;
+
+SET qid=last_query_id();
+
+COPY INTO @mystage/errors/load_errors.txt FROM (SELECT rejected_record FROM TABLE(result_scan($qid)));

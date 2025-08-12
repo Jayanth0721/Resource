@@ -1,0 +1,3 @@
+Starting backup and delete 
+Files successfully backed up 
+tmp directory successfully deleted

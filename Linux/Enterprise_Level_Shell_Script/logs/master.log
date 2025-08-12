@@ -1,0 +1,74 @@
+Current date: 20230731
+
+Start time: 173944
+
+User: syedaf
+
+Argument list: -lY -d2023-07-18 -t -r
+
+Reports run date: 2023-07-18
+
+Cleaned up file: /home/syedaf/scripts/cleanup_dir/cleanup_1.txt
+
+Cleaned up file: /home/syedaf/scripts/cleanup_dir/cleanup_2.txt
+
+##############################Document Merge Process###############################
+
+Starting document merge process at 31-07-2023 173944
+
+Completed document merge process at 31-07-2023 173944
+
+####################Starting disk monitoring process
+
+File size is: 5242880
+
+Deleting file:  /home/syedaf/scripts/disk_monitor/disk_monitor.txt
+
+/home/syedaf/scripts/disk_monitor/disk_monitor.txt successfully deleted
+
+Completed disk monitoring process
+
+Starting backup and delete process
+
+Files successfully backed up
+
+tmp directory successfully deleted
+
+Completed backup and delete process
+
+Starting search and replace
+
+Completed search and replace
+
+Starting filter and format report
+
+Completed filter and format report
+
+*****Starting compression
+
+Processing file:  /home/syedaf/scripts/search_and_replace/output.rpt
+
+Processing file:  /home/syedaf/scripts/sales_reports/sales_pivot.rpt
+
+Processing file:  /home/syedaf/scripts/sales_reports/sales.rpt
+
+Processing file:  /home/syedaf/scripts/filter_and_format/filter_and_format.rpt
+
+Processing file:  /home/syedaf/scripts/users_and_groups/reports/users_and_groups.rpt
+
+*****Completed compression
+
+Starting copy process
+
+Copying /home/syedaf/scripts/filter_and_format/filter_and_format.rpt.tar.gz to /home/syedaf/scripts/filter_and_format/backup
+
+Copying /home/syedaf/scripts/sales_reports/sales.rpt.tar.gz to /home/syedaf/scripts/sales_reports/backup
+
+Copying /home/syedaf/scripts/sales_reports/sales_pivot.rpt.tar.gz to /home/syedaf/scripts/sales_reports/backup
+
+Copying /home/syedaf/scripts/search_and_replace/output.rpt.tar.gz to /home/syedaf/scripts/search_and_replace/backup
+
+Copying /home/syedaf/scripts/users_and_groups/reports/users_and_groups.rpt.tar.gz to /home/syedaf/scripts/users_and_groups/reports/backup
+
+Completed copy process
+

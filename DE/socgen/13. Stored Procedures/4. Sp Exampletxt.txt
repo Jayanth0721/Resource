@@ -1,0 +1,20 @@
+create DATABASE DEMO_DB;
+
+CREATE OR REPLACE TABLE Employee(emp_id INT, emp_name varchar,emp_address varchar);
+create sequence if not exists emp_id;
+
+CREATE OR REPLACE PROCEDURE employee_insert(name varchar, address varchar)
+RETURNS VARCHAR
+LANGUAGE JAVASCRIPT
+AS
+$$
+var command = "INSERT INTO Employee (emp_id, emp_name, emp_address) VALUES (emp_id.nextval, '"+NAME+"','"+ADDRESS+"')";
+var cmd_dict = {sqlText: command};
+var stmt = snowflake.createStatement(cmd_dict);
+var rs = stmt.execute();
+return 'success';
+$$;
+
+In the first section, we define the SPs name, parameters, return value, and language. Then between the $$, we write the actual code. Now that everything is setup, we can use the SP with the CALL command
+
+CALL employee_insert('Lucas','Los Angeles');

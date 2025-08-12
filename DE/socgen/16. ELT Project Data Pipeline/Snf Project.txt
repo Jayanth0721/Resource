@@ -1,0 +1,172 @@
+create notification integration MYINT_PIPE_EVENT3
+enabled = true
+type = queue
+notification_provider = azure_storage_queue
+azure_storage_queue_primary_uri = 'https://optumsnowpipekk.queue.core.windows.net/snowpipequeuekk'
+azure_tenant_id = 'b41879ba-a69c-4f75-a068-11baea6857b7';
+
+create or replace file format csv_file_format
+type = csv field_delimiter = ',' skip_header = 1 null_if = ('NULL', 'null') empty_field_as_null = true;
+
+create or replace transient table parking_NEW -- NJ_parking --LC_parking --NY_parking
+(
+Summons_Number Number ,
+Plate_ID Varchar ,
+Registration_State Varchar ,
+Plate_Type Varchar ,
+Issue_Date DATE ,
+Violation_Code Number ,
+Vehicle_Body_Type Varchar ,
+Vehicle_Make Varchar ,
+Issuing_Agency Varchar ,
+Street_Code1 Number ,
+Street_Code2 Number ,
+Street_Code3 Number ,
+Vehicle_Expiration_Date Number ,
+Violation_Location Varchar ,
+Violation_Precinct Number ,
+Issuer_Precinct Number ,
+Issuer_Code Number ,
+Issuer_Command Varchar ,
+Issuer_Squad Varchar ,
+Violation_Time Varchar ,
+Time_First_Observed Varchar ,
+Violation_County Varchar ,
+Violation_In_Front_Of_Or_Opposite Varchar ,
+House_Number Varchar ,
+Street_Name Varchar ,
+Intersecting_Street Varchar ,
+Date_First_Observed Number ,
+Law_Section Number ,
+Sub_Division Varchar ,
+Violation_Legal_Code Varchar ,
+Days_Parking_In_Effect Varchar ,
+From_Hours_In_Effect Varchar ,
+To_Hours_In_Effect Varchar ,
+Vehicle_Color Varchar ,
+Unregistered_Vehicle Varchar ,
+Vehicle_Year Number ,
+Meter_Number Varchar ,
+Feet_From_Curb Number ,
+Violation_Post_Code Varchar ,
+Violation_Description Varchar ,
+No_Standing_or_Stopping_Violation Varchar ,
+Hydrant_Violation Varchar ,
+Double_Parking_Violation Varchar ,
+Latitude Varchar,
+Longitude Varchar,
+Community_Board Varchar,
+Community_Council Varchar,
+Census_Tract Varchar,
+BIN Varchar,
+BBL Varchar,
+NTA Varchar
+);
+
+SELECT * FROM MYSNOWPIPE_DB.PUBLIC.PARKING_NEW;
+
+create or replace table NY_PARKING_NEW_T like PARKING_NEW;
+create or replace table NJ_PARKING_NEW_T like PARKING_NEW;
+
+create or replace stream NY_PARKING_NEW on table PARKING_NEW;
+create or replace stream NJ_PARKING_NEW on table PARKING_NEW;
+
+SELECT 'PARKING_NEW', COUNT(*) FROM PARKING_NEW UNION
+SELECT 'NY_PARKING_NEW', COUNT(*) FROM NY_PARKING_NEW UNION
+SELECT 'NJ_PARKING_NEW', COUNT(*) FROM NJ_PARKING_NEW UNION
+SELECT 'NY_PARKING_NEW_T', COUNT(*) FROM NY_PARKING_NEW_T UNION
+SELECT 'NJ_PARKING_NEW_T', COUNT(*) FROM NJ_PARKING_NEW_T;
+
+-- Create task to capture only NY city data
+
+CREATE OR REPLACE TASK NY_PARKING_NEW_TASK
+WAREHOUSE = compute_wh
+SCHEDULE = '1 minute'
+WHEN
+SYSTEM$STREAM_HAS_DATA('NY_PARKING_NEW')
+AS
+INSERT INTO NY_PARKING_NEW_t
+(
+Summons_Number, Plate_ID, Registration_State, Plate_Type, Issue_Date, Violation_Code, Vehicle_Body_Type, Vehicle_Make,
+Issuing_Agency, Street_Code1, Street_Code2, Street_Code3, Vehicle_Expiration_Date, Violation_Location, Violation_Precinct,
+Issuer_Precinct, Issuer_Code, Issuer_Command, Issuer_Squad, Violation_Time, Time_First_Observed, Violation_County,
+Violation_In_Front_Of_Or_Opposite, House_Number, Street_Name, Intersecting_Street, Date_First_Observed, Law_Section,
+Sub_Division, Violation_Legal_Code, Days_Parking_In_Effect, From_Hours_In_Effect, To_Hours_In_Effect, Vehicle_Color,
+Unregistered_Vehicle, Vehicle_Year, Meter_Number, Feet_From_Curb, Violation_Post_Code, Violation_Description,
+No_Standing_or_Stopping_Violation, Hydrant_Violation, Double_Parking_Violation, Latitude, Longitude, Community_Board,
+Community_Council, Census_Tract, BIN, BBL, NTA
+)
+SELECT
+Summons_Number, Plate_ID, Registration_State, Plate_Type, Issue_Date, Violation_Code, Vehicle_Body_Type, Vehicle_Make,
+Issuing_Agency, Street_Code1, Street_Code2, Street_Code3, Vehicle_Expiration_Date, Violation_Location, Violation_Precinct,
+Issuer_Precinct, Issuer_Code, Issuer_Command, Issuer_Squad, Violation_Time, Time_First_Observed, Violation_County,
+Violation_In_Front_Of_Or_Opposite, House_Number, Street_Name, Intersecting_Street, Date_First_Observed, Law_Section,
+Sub_Division, Violation_Legal_Code, Days_Parking_In_Effect, From_Hours_In_Effect, To_Hours_In_Effect, Vehicle_Color,
+Unregistered_Vehicle, Vehicle_Year, Meter_Number, Feet_From_Curb, Violation_Post_Code, Violation_Description,
+No_Standing_or_Stopping_Violation, Hydrant_Violation, Double_Parking_Violation, Latitude, Longitude, Community_Board,
+Community_Council, Census_Tract, BIN, BBL, NTA
+FROM NY_PARKING_NEW WHERE Registration_State='NY' AND metadata$action = 'INSERT';
+
+-- Create task to capture only NJ city data
+
+CREATE OR REPLACE TASK NJ_PARKING_NEW_TASK
+WAREHOUSE = compute_wh
+SCHEDULE = '1 minute'
+WHEN
+SYSTEM$STREAM_HAS_DATA('NJ_PARKING_NEW')
+AS
+INSERT INTO NJ_PARKING_NEW_t
+(
+Summons_Number, Plate_ID, Registration_State, Plate_Type, Issue_Date, Violation_Code, Vehicle_Body_Type, Vehicle_Make,
+Issuing_Agency, Street_Code1, Street_Code2, Street_Code3, Vehicle_Expiration_Date, Violation_Location, Violation_Precinct,
+Issuer_Precinct, Issuer_Code, Issuer_Command, Issuer_Squad, Violation_Time, Time_First_Observed, Violation_County,
+Violation_In_Front_Of_Or_Opposite, House_Number, Street_Name, Intersecting_Street, Date_First_Observed, Law_Section,
+Sub_Division, Violation_Legal_Code, Days_Parking_In_Effect, From_Hours_In_Effect, To_Hours_In_Effect, Vehicle_Color,
+Unregistered_Vehicle, Vehicle_Year, Meter_Number, Feet_From_Curb, Violation_Post_Code, Violation_Description,
+No_Standing_or_Stopping_Violation, Hydrant_Violation, Double_Parking_Violation, Latitude, Longitude, Community_Board,
+Community_Council, Census_Tract, BIN, BBL, NTA
+)
+SELECT
+Summons_Number, Plate_ID, Registration_State, Plate_Type, Issue_Date, Violation_Code, Vehicle_Body_Type, Vehicle_Make,
+Issuing_Agency, Street_Code1, Street_Code2, Street_Code3, Vehicle_Expiration_Date, Violation_Location, Violation_Precinct,
+Issuer_Precinct, Issuer_Code, Issuer_Command, Issuer_Squad, Violation_Time, Time_First_Observed, Violation_County,
+Violation_In_Front_Of_Or_Opposite, House_Number, Street_Name, Intersecting_Street, Date_First_Observed, Law_Section,
+Sub_Division, Violation_Legal_Code, Days_Parking_In_Effect, From_Hours_In_Effect, To_Hours_In_Effect, Vehicle_Color,
+Unregistered_Vehicle, Vehicle_Year, Meter_Number, Feet_From_Curb, Violation_Post_Code, Violation_Description,
+No_Standing_or_Stopping_Violation, Hydrant_Violation, Double_Parking_Violation, Latitude, Longitude, Community_Board,
+Community_Council, Census_Tract, BIN, BBL, NTA
+FROM NJ_PARKING_NEW WHERE Registration_State='NJ' AND metadata$action = 'INSERT';
+
+SHOW TASKS;
+
+create or replace pipe MYSNOWPIPE_DB.PUBLIC.MYPIPE3
+auto_ingest = true
+integration = MYINT_PIPE_EVENT3
+as
+copy into MYSNOWPIPE_DB.PUBLIC.PARKING_NEW
+from @MYSNOWPIPE_DB.PUBLIC.MYSTAGE3
+ON_ERROR='CONTINUE'
+file_format = (type = 'csv',error_on_column_count_mismatch=false);
+
+alter pipe MYPIPE3 refresh;
+
+SELECT 1,'PARKING_NEW', COUNT(*) FROM PARKING_NEW UNION
+SELECT 2,'NY_PARKING_NEW', COUNT(*) FROM NY_PARKING_NEW UNION
+SELECT 3,'NJ_PARKING_NEW', COUNT(*) FROM NJ_PARKING_NEW UNION
+SELECT 4,'NY_PARKING_NEW_T', COUNT(*) FROM NY_PARKING_NEW_T UNION
+SELECT 5,'NJ_PARKING_NEW_T', COUNT(*) FROM NJ_PARKING_NEW_T
+ORDER BY 1;
+
+ALTER TASK NY_PARKING_NEW_TASK RESUME;
+ALTER TASK NJ_PARKING_NEW_TASK RESUME;
+
+SHOW TASKS;
+
+select *
+from table(information_schema.task_history())
+WHERE DATABASE_NAME = 'MYSNOWPIPE_DB'
+order by scheduled_time DESC;
+
+
+ALTER TASK NY_PARKING_NEW_TASK SUSPEND;
+ALTER TASK NJ_PARKING_NEW_TASK SUSPEND;

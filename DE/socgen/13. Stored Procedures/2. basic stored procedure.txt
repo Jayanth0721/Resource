@@ -1,0 +1,12 @@
+Following is the sample Snowflake stored procedure to return largest of two numbers.
+
+create or replace procedure proc_test(n1 float, n2 float)
+ returns float not null
+ language javascript
+ as 
+ $$
+	if (N1>N2) { return N1 } else { return N2}
+ $$
+ ; 
+
+call proc_test(1.2, 1.4);

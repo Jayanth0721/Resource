@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Jun  8 15:42:32 2021
+
+@author: DELL
+"""
+
+import snowflake.connector as sf
+import pandas as pd
+import getpass
+password = getpass.getpass("Enter your snowflake password: ")
+
+# make changes as per your credentials
+user='omaralikhan10'
+account='cv46836.us-east-2.aws'
+database='SNOWFLAKE_SAMPLE_DATA'
+warehouse='COMPUTE_WH'
+schema='TPCH_SF1'
+role='ACCOUNTADMIN'
+
+conn = sf.connect(user='omaralikhan10',password='Omar78khan',
+                  account='cv46836.us-east-2.aws')
+
+def run_query(connection,query):
+    cursor = connection.cursor()
+    cursor.execute(query)
+    cursor.close()
+  
+sql = f'use warehouse {warehouse}'
+run_query(conn, sql)
+    
+try:
+    warehouse_sql = 'use warehouse {}'.format(warehouse)
+    run_query(conn, warehouse_sql)
+    
+    try:
+        sql = 'alter warehouse {} resume'.format(warehouse)
+        run_query(conn, sql)
+    except:
+        pass
+    
+    sql = 'use database {}'.format(database)
+    run_query(conn, sql)
+    
+    sql = 'use role {}'.format(role)
+    run_query(conn, sql)
+    
+    sql = f'use schema {schema}'
+    run_query(conn, sql)
+
+except Exception as e:
+    print(e)
+    
+
+sql = 'select * from customer limit 20'
+df = pd.read_sql(sql, conn)
+
+df.head(30)
+df.tail(10)
